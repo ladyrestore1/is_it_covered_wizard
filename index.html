@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Is It Covered? – Lady Restore</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #020617;
+      color: #e5e7eb;
+      display: flex;
+      justify-content: center;
+      padding: 24px 12px;
+    }
+    .card {
+      background: #020617;
+      border-radius: 18px;
+      border: 1px solid #1f2937;
+      max-width: 480px;
+      width: 100%;
+      padding: 20px 18px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #111827;
+      color: #a5b4fc;
+      margin-bottom: 6px;
+    }
+    h1 {
+      font-size: 1.4rem;
+      margin: 0 0 4px;
+    }
+    p {
+      font-size: 0.9rem;
+      line-height: 1.5;
+      margin: 4px 0 10px;
+    }
+    .intro-text {
+      margin-bottom: 10px;
+    }
+    .step-label {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #9ca3af;
+      margin-top: 12px;
+      margin-bottom: 4px;
+    }
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    button.option {
+      flex: 1 1 calc(50% - 8px);
+      border-radius: 999px;
+      border: 1px solid #374151;
+      background: #020617;
+      color: #e5e7eb;
+      font-size: 0.85rem;
+      padding: 8px 10px;
+      cursor: pointer;
+      text-align: center;
+    }
+    button.option.selected {
+      border-color: #38bdf8;
+      background: #0f172a;
+    }
+    button#see-result {
+      margin-top: 10px;
+      width: 100%;
+      border-radius: 999px;
+      border: none;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: linear-gradient(90deg, #6366f1, #22c55e);
+      color: white;
+    }
+    .result {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #1f2937;
+      display: none;
+    }
+    .result-badge {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .likely { background: #022c22; color: #6ee7b7; }
+    .gray { background: #1f2937; color: #e5e7eb; }
+    .unlikely { background: #3f1f1f; color: #fecaca; }
+    .disclaimer {
+      margin-top: 10px;
+      font-size: 0.7rem;
+      color: #9ca3af;
+    }
+    .cta {
+      margin-top: 10px;
+      font-size: 0.85rem;
+    }
+    .cta a {
+      color: #38bdf8;
+      text-decoration: none;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+    <p class="intro-text">
+      You just had a bad day. You’re not supposed to be an expert at this. Answer a few quick questions and I’ll tell you what you’re
+      probably dealing with and what to do next.
+    </p>
+      You just had a bad day. You’re not supposed to be an expert at this. Answer a few quick questions and I’ll tell you what you’re
+      probably dealing with and what to do next.
+    </p>
+
+    <div>
+      <div class="step-label">Step 1 · What kind of damage?</div>
+      <div class="buttons" id="damage-type">
+        <button class="option" data-value="water">Water</button>
+        <button class="option" data-value="fire">Fire / Smoke</button>
+        <button class="option" data-value="mold">Mold</button>
+        <button class="option" data-value="storm">Storm / Wind / Hail</button>
+        <button class="option" data-value="other">Other</button>
+      </div>
+
+      <div class="step-label">Step 2 · How did it start?</div>
+      <div class="buttons" id="cause-type">
+        <button class="option" data-value="sudden">Sudden & accidental</button>
+        <button class="option" data-value="ongoing">Slow / ongoing issue</button>
+        <button class="option" data-value="unknown">Not sure</button>
+      </div>
+
+      <div class="step-label">Step 3 · Where’s your head at?</div>
+      <div class="buttons" id="headspace">
+        <button class="option" data-value="overwhelmed">I’m overwhelmed, just tell me what’s next.</button>
+        <button class="option" data-value="info">I want to understand coverage.</button>
+        <button class="option" data-value="fight">I’m ready to push back if needed.</button>
+      </div>
+
+      <button id="see-result">See what you’re likely dealing with</button>
+
+      <div class="result" id="result">
+        <div id="result-badge" class="result-badge"></div>
+        <p id="result-summary"></p>
+        <p id="result-next-steps"></p>
+        <div class="cta">
+          Want a human to walk this with you?<br />
+          <a href="https://linktr.ee/therestorationlady" target="_blank" rel="noopener">
+            Book a claim review or consultation with Lady Restore.
+          </a>
+        </div>
+        <div class="disclaimer">
+          This tool is for educational purposes only and does not replace legal, insurance, or professional advice.
+          Coverage decisions are made by your insurance carrier and depend on your specific policy.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function setupSelection(groupId) {
+      var group = document.getElementById(groupId);
+      var buttons = group.querySelectorAll(".option");
+      buttons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          buttons.forEach(function (b) {
+            b.classList.remove("selected");
+          });
+          btn.classList.add("selected");
+        });
+      });
+    }
+
+    setupSelection("damage-type");
+    setupSelection("cause-type");
+    setupSelection("headspace");
+
+    document.getElementById("see-result").addEventListener("click", function () {
+      var damageBtn = document.querySelector("#damage-type .option.selected");
+      var causeBtn = document.querySelector("#cause-type .option.selected");
+      var headBtn = document.querySelector("#headspace .option.selected");
+
+      var damage = damageBtn ? damageBtn.getAttribute("data-value") : null;
+      var cause = causeBtn ? causeBtn.getAttribute("data-value") : null;
+      var head = headBtn ? headBtn.getAttribute("data-value") : null;
+
+      var result = document.getElementById("result");
+      var badge = document.getElementById("result-badge");
+      var summary = document.getElementById("result-summary");
+      var steps = document.getElementById("result-next-steps");
+
+      if (!damage || !cause) {
+        result.style.display = "block";
+        badge.className = "result-badge gray";
+        badge.textContent = "Missing info";
+        summary.textContent = "I need at least the type of damage and how it started to give you anything useful.";
+        steps.textContent = "Tap the answers above that fit your situation best — it doesn’t have to be perfect. We’re just triaging.";
+        return;
+      }
+
+      var level = "";
+      var summaryText = "";
+      var stepsText = "";
+
+      if (damage === "water" && cause === "sudden") {
+        level = "likely";
+        summaryText = "Sudden, accidental water damage is often treated as a covered loss, especially from a burst pipe, appliance failure, or storm-related event.";
+        stepsText =
+          "1) Take photos and video of everything before tearing anything out.\n" +
+          "2) Stop the source and start drying, but keep receipts and documentation.\n" +
+          "3) Call your carrier and ask how they are classifying the loss (sudden pipe break vs. long-term leak).\n" +
+          "4) If their answer doesn’t match what actually happened, that’s your sign to get a second set of eyes.";
+      } else if (damage === "storm" && cause !== "ongoing") {
+        level = "likely";
+        summaryText = "Storm, wind, and hail events are often covered, especially when there’s a clear date and event that caused the damage.";
+        stepsText =
+          "1) Note the date and time of the storm and any weather alerts in your area.\n" +
+          "2) Document roof, siding, windows, and any interior leaks.\n" +
+          "3) Ask your carrier if they are treating this as a single storm event or something 'pre-existing'.\n" +
+          "4) Get a reputable contractor to document damages in writing.";
+      } else if (cause === "ongoing" && (damage === "water" || damage === "mold")) {
+        level = "unlikely";
+        summaryText = "Long-term leaks, moisture problems, and resulting mold are often limited or excluded under many policies.";
+        stepsText =
+          "1) Check your policy for words like 'seepage', 'long-term leakage', and 'maintenance' exclusions.\n" +
+          "2) Write down when you first noticed signs (stains, smell, soft flooring).\n" +
+          "3) You can still mitigate and get repairs—just don’t assume the whole thing will be covered.\n" +
+          "4) If you’re denied, you may want a professional review before you give up.";
+      } else if (damage === "fire") {
+        level = "likely";
+        summaryText = "Most sudden fire and smoke events are generally covered, though certain causes and items can have limits.";
+        stepsText =
+          "1) Get a copy of your policy’s section on fire and smoke coverage.\n" +
+          "2) Start listing damaged items while it’s fresh, even if it feels overwhelming.\n" +
+          "3) Ask your carrier about ALE (Additional Living Expense) if you can’t stay in the home.\n" +
+          "4) Don’t sign anything long-term with a contractor or public adjuster until you understand fees.";
+      } else if (damage === "mold") {
+        level = "gray";
+        summaryText = "Mold is a gray area. Many policies have strict limits or exclusions, but sometimes mold is covered if it’s the result of a covered water loss.";
+        stepsText =
+          "1) Look for a 'mold / fungi / microbial growth' section in your policy and note any dollar limits.\n" +
+          "2) Identify whether there was a clear, sudden water event that led to the mold.\n" +
+          "3) Ask your carrier exactly what part they say is covered (drying, demo, cleaning, build-back).\n" +
+          "4) If they’re vague, you may want a detailed review before signing off.";
+      } else {
+        level = "gray";
+        summaryText = "This falls into a gray zone where coverage depends heavily on the fine print and how the loss is documented.";
+        stepsText =
+          "1) Gather photos, dates, and a simple written timeline of what happened.\n" +
+          "2) Read the sections of your policy on exclusions, water damage, and negligence.\n" +
+          "3) Ask your adjuster to explain in writing how they’re classifying the loss and why.\n" +
+          "4) If their explanation doesn’t sit right, that’s your cue to get a second opinion.";
+      }
+
+      if (head === "overwhelmed") {
+        stepsText =
+          "First: breathe. This is a lot, and you’re not supposed to be an expert at this.\n\n" + stepsText;
+      } else if (head === "fight") {
+        stepsText =
+          stepsText +
+          "\n\nYou’re allowed to ask hard questions and push for clarity. Document every conversation and keep everything in writing.";
+      }
+
+      result.style.display = "block";
+      badge.className = "result-badge";
+      if (level === "likely") {
+        badge.classList.add("likely");
+        badge.textContent = "Likely covered (based on typical policies)";
+      } else if (level === "unlikely") {
+        badge.classList.add("unlikely");
+        badge.textContent = "Often limited or excluded";
+      } else {
+        badge.classList.add("gray");
+        badge.textContent = "Gray area – depends on your policy";
+      }
+
+      summary.textContent = summaryText;
+      steps.innerHTML = stepsText.replace(/\n/g, "<br>");
+    });
+  </script>
+</body>
+</html>
